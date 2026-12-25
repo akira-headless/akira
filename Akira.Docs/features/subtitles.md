@@ -8,6 +8,14 @@ Open **Subtitles** in the player. Each of your languages has a tab, with:
 - downloads from OpenSubtitles.com;
 - translations by Lingarr from a subtitle in another language.
 
+A download shows how well it fits your file, with the best fit first:
+
+- **Exact match**: made for this exact file.
+- **Same release**: made for the same release, so most likely in sync.
+- **Same source**: made for the same kind of source, for example Blu-ray. Often in sync.
+
+No badge means Akira cannot tell, or the subtitle is for another version. Akira compares with the release name that Radarr or Sonarr remembers, so renamed files work too.
+
 A download or translation runs on the server. The player shows its progress and loads the subtitle when it is ready. **Timing** shifts a subtitle earlier or later in steps of 0.1 second.
 
 ## Requirements

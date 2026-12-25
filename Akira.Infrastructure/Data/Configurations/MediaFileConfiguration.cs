@@ -12,6 +12,8 @@ public class MediaFileConfiguration : IEntityTypeConfiguration<MediaFile>
 
         builder.Property(file => file.InstanceKey).HasMaxLength(32);
         builder.Property(file => file.Path).HasColumnType("text");
+        builder.Property(file => file.ReleaseName).HasColumnType("text");
+        builder.Property(file => file.ReleaseGroup).HasColumnType("text");
         builder.Property(file => file.Container).HasMaxLength(20);
         builder.Property(file => file.ProbeStatus).HasConversion<string>().HasMaxLength(20);
         builder.Property(file => file.ProbeError).HasColumnType("text");

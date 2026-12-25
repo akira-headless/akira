@@ -1693,7 +1693,10 @@ export interface components {
             /** Format: date-time */
             lastSeenAt: null | string;
         };
-        /** @description Represents a subtitle a source can download. HashMatch is true when it was made for this exact file. */
+        /**
+         * @description Represents a subtitle a source can download. HashMatch is true when it was made for this exact file, and
+         *     Match says how likely it is in sync with it.
+         */
         DownloadOption: {
             optionId: string;
             provider: string;
@@ -1704,6 +1707,7 @@ export interface components {
             hearingImpaired: boolean;
             forced: boolean;
             hashMatch: boolean;
+            match: components["schemas"]["SubtitleMatch"];
         };
         /** @description Represents what removing does for each type of item, with every type filled in. */
         EffectiveRemoval: {
@@ -2616,6 +2620,8 @@ export interface components {
             /** Format: int32 */
             eventCount: null | number;
         };
+        /** @enum {unknown} */
+        SubtitleMatch: "none" | "source" | "release" | "file";
         /** @enum {unknown} */
         SubtitleMode: "off" | "forcedOnly" | "whenAudioForeign" | "always";
         /** @description Represents what can be done for a subtitle language of a version. Problems lists the sources that failed. */

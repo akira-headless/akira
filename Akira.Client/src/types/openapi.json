@@ -4127,7 +4127,8 @@
           "downloads",
           "hearingImpaired",
           "forced",
-          "hashMatch"
+          "hashMatch",
+          "match"
         ],
         "type": "object",
         "properties": {
@@ -4158,9 +4159,12 @@
           },
           "hashMatch": {
             "type": "boolean"
+          },
+          "match": {
+            "$ref": "#/components/schemas/SubtitleMatch"
           }
         },
-        "description": "Represents a subtitle a source can download. HashMatch is true when it was made for this exact file."
+        "description": "Represents a subtitle a source can download. HashMatch is true when it was made for this exact file, and\r\nMatch says how likely it is in sync with it."
       },
       "EffectiveRemoval": {
         "required": [
@@ -7207,6 +7211,14 @@
           }
         },
         "description": "Represents a video, audio or subtitle track of a file. Id is the stable track id, never the ffprobe index, and\r\nEventCount is the number of lines of a subtitle track."
+      },
+      "SubtitleMatch": {
+        "enum": [
+          "none",
+          "source",
+          "release",
+          "file"
+        ]
       },
       "SubtitleMode": {
         "enum": [

@@ -291,7 +291,8 @@ public class MovieSync : IMovieSync
 
         LibraryItems.AddedNoLaterThan(item, movie.Added);
         var file = movie.HasFile ? movie.MovieFile : null;
-        if (!LibraryItems.SyncFile(_dbContext, item, instance.Key, file?.Id, file?.Path, file?.Size ?? 0, file?.DateAdded, run.Paths))
+        if (!LibraryItems.SyncFile(_dbContext, item, instance.Key, file?.Id, file?.Path, file?.Size ?? 0, file?.DateAdded,
+                file?.SceneName, file?.ReleaseGroup, run.Paths))
         {
             run.Changes.Problem($"Skipped the file of {instance.DisplayName} movie {movie.Title}: {file!.Path} is outside the path mappings or in the server's own folders.");
         }

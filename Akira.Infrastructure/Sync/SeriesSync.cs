@@ -440,7 +440,8 @@ public class SeriesSync : ISeriesSync
                 LibraryItems.AddedNoLaterThan(item, fileAdded);
             }
 
-            if (!LibraryItems.SyncFile(_dbContext, item, instance.Key, file?.Id, file?.Path, file?.Size ?? 0, file?.DateAdded, unit.Run.Paths))
+            if (!LibraryItems.SyncFile(_dbContext, item, instance.Key, file?.Id, file?.Path, file?.Size ?? 0, file?.DateAdded,
+                    file?.SceneName, file?.ReleaseGroup, unit.Run.Paths))
             {
                 changes.Problem($"Skipped the file of {instance.DisplayName} episode {episode.Id} of {series.Title}: {file!.Path} is " +
                                 "outside the path mappings or in the server's own folders.");

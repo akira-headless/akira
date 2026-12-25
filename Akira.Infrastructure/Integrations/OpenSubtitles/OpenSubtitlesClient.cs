@@ -81,7 +81,7 @@ public sealed class OpenSubtitlesClient : ISubtitleSource
             .Select(attributes => new SubtitleCandidate(
                 attributes.Files![0].FileId.ToString(CultureInfo.InvariantCulture),
                 Languages.Normalize(attributes.Language) ?? search.Language,
-                attributes.Release,
+                string.IsNullOrWhiteSpace(attributes.Release) ? attributes.Files[0].FileName : attributes.Release,
                 attributes.DownloadCount,
                 attributes.HearingImpaired,
                 attributes.ForeignPartsOnly,

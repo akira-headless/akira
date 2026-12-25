@@ -103,6 +103,8 @@ internal static class LibraryItems
         string? arrPath,
         long size,
         DateTimeOffset? addedAt,
+        string? releaseName,
+        string? releaseGroup,
         LibraryPaths paths)
     {
         if (arrFileId is not > 0 || string.IsNullOrWhiteSpace(arrPath))
@@ -122,6 +124,8 @@ internal static class LibraryItems
         {
             current.SizeBytes = size;
             current.AddedAt = addedAt;
+            current.ReleaseName = releaseName;
+            current.ReleaseGroup = releaseGroup;
             return true;
         }
 
@@ -136,7 +140,9 @@ internal static class LibraryItems
             SizeBytes = size,
             Container = GetContainer(path),
             ArrFileId = arrFileId.Value,
-            AddedAt = addedAt
+            AddedAt = addedAt,
+            ReleaseName = releaseName,
+            ReleaseGroup = releaseGroup
         };
         item.Files.Add(replacement);
         dbContext.MediaFiles.Add(replacement);

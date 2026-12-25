@@ -64,6 +64,25 @@ public abstract class MovieSyncTests
     }
 
     [Fact]
+    public async Task SecondSync_FillsTheReleaseOfAFileItAlreadyHas()
+    {
+        var cancellationToken = TestContext.Current.CancellationToken;
+        await using var database = await CreateMigratedDatabaseAsync(cancellationToken);
+        var clients = Clients(("radarr", RealMovies()));
+        await SyncHarness.SyncAsync(database, clients, [Radarr], cancellationToken);
+        var (_, fileId) = await GetIdsAsync(database, "movie:tmdb:170", cancellationToken);
+
+        clients.Radarr["radarr"].Movies = RealMovies()
+            .Select(movie => movie with { MovieFile = movie.MovieFile! with { SceneName = "Some.Release-FGT", ReleaseGroup = "FGT" } })
+            .ToList();
+        await SyncHarness.SyncAsync(database, clients, [Radarr], cancellationToken);
+
+        await using var context = database.CreateAkiraContext();
+        var file = await context.MediaFiles.SingleAsync(f => f.Id == fileId, cancellationToken);
+        Assert.Equal(("Some.Release-FGT", "FGT"), (file.ReleaseName, file.ReleaseGroup));
+    }
+
+    [Fact]
     public async Task Upgrade_ReplacesFileButKeepsItem()
     {
         var cancellationToken = TestContext.Current.CancellationToken;

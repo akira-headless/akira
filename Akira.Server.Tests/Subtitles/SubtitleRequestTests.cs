@@ -1,4 +1,5 @@
 using System.Net;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Akira.Infrastructure.Configuration;
@@ -39,6 +40,30 @@ public abstract class SubtitleRequestTests
         Assert.All(translations, t => Assert.True(t.GetProperty("translatable").GetBoolean()));
         Assert.Equal("dut", api.Source.Searches.Single().Language);
         Assert.Equal((1, 1), (api.Source.Searches[0].SeasonNumber, api.Source.Searches[0].EpisodeNumber));
+    }
+
+    [Fact]
+    public async Task Options_PutTheReleaseOfTheFileBeforeTheMostDownloaded()
+    {
+        await using var api = await StartAsync();
+        using (var scope = api.Factory.Services.CreateScope())
+        {
+            var context = scope.ServiceProvider.GetRequiredService<AkiraDbContext>();
+            var file = await context.MediaFiles.SingleAsync(f => f.MediaItemId == api.Ids.Episode1, TestContext.Current.CancellationToken);
+            file.ReleaseName = "Show.S01E01.1080p.WEB-DL.H.264-NTb";
+            await context.SaveChangesAsync(TestContext.Current.CancellationToken);
+        }
+        api.Source.Candidates =
+        [
+            new SubtitleCandidate("popular", "dut", "Show.S01E01.720p.HDTV.x264-LOL", 900, false, false, false, "srt"),
+            new SubtitleCandidate("web", "dut", "Show.S01E01.WEBRip.x264-ION10", 50, false, false, false, "srt"),
+            new SubtitleCandidate("same", "dut", "Show.S01E01.720p.WEB-DL-NTb", 3, false, false, false, "srt")
+        ];
+
+        var body = (await GetAsync(api.Admin, $"/api/v1/items/{api.Ids.Episode1}/subtitle-options?language=nl")).Body;
+
+        Assert.Equal([("download:fake:same", "release"), ("download:fake:web", "source"), ("download:fake:popular", "none")],
+            body.GetProperty("downloads").EnumerateArray().Select(d => (d.GetProperty("optionId").GetString(), d.GetProperty("match").GetString())));
     }
 
     [Fact]
@@ -318,6 +343,7 @@ public abstract class SubtitleRequestTests
         public List<SubtitleSearch> Searches { get; } = [];
         public List<string> Downloads { get; } = [];
         public Exception? Failure { get; set; }
+        public IReadOnlyList<SubtitleCandidate>? Candidates { get; set; }
 
         public string Key => "fake";
         public string Name => "Fake";
@@ -331,7 +357,7 @@ public abstract class SubtitleRequestTests
                 return Task.FromException<IReadOnlyList<SubtitleCandidate>>(Failure);
             }
 
-            return Task.FromResult<IReadOnlyList<SubtitleCandidate>>(
+            return Task.FromResult(Candidates ??
             [
                 new SubtitleCandidate("best", search.Language, "S01E01.1080p.WEB", 900, false, false, true, "srt"),
                 new SubtitleCandidate("other", search.Language, "S01E01.720p", 20, true, false, false, "srt")

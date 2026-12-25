@@ -83,9 +83,10 @@ public class SubtitleService : ISubtitleService
             try
             {
                 var candidates = await source.SearchAsync(search, cancellationToken);
-                var options = candidates.Take(25).Select(candidate => new DownloadOption(
-                    OptionIds.Download(source.Key, candidate.Reference), source.Key, source.Name, candidate.Release, candidate.Downloads,
-                    candidate.HearingImpaired, candidate.Forced, candidate.HashMatch));
+                var options = BestFirst(candidates, file).Take(25).Select(ranked => new DownloadOption(
+                    OptionIds.Download(source.Key, ranked.Candidate.Reference), source.Key, source.Name, ranked.Candidate.Release,
+                    ranked.Candidate.Downloads, ranked.Candidate.HearingImpaired, ranked.Candidate.Forced, ranked.Candidate.HashMatch,
+                    ranked.Match));
                 downloads.AddRange(options);
             }
             catch (Exception exception) when (exception is UpstreamException or ProviderException)
@@ -349,7 +350,7 @@ public class SubtitleService : ISubtitleService
             try
             {
                 var candidates = await source.SearchAsync(search, cancellationToken);
-                var best = candidates.FirstOrDefault(c => !c.Forced);
+                var best = BestFirst(candidates, file).Select(ranked => ranked.Candidate).FirstOrDefault(c => !c.Forced);
                 if (best is not null)
                 {
                     return ServiceResult<(SubtitleRequestKind, string, string)>.Ok((SubtitleRequestKind.Download, source.Key, best.Reference));
@@ -415,6 +416,17 @@ public class SubtitleService : ISubtitleService
         }
 
         return source.Language != code && CanTranslate(source, translator).Translatable;
+    }
+
+    private static IEnumerable<(SubtitleCandidate Candidate, SubtitleMatch Match)> BestFirst(IEnumerable<SubtitleCandidate> candidates, MediaFile file)
+    {
+        var release = string.IsNullOrWhiteSpace(file.ReleaseName) ? Path.GetFileNameWithoutExtension(file.Path) : file.ReleaseName;
+        // The sort keeps the source's own order within a match
+        return candidates
+            .Select(candidate => (Candidate: candidate, Match: candidate.HashMatch
+                ? SubtitleMatch.File
+                : ReleaseNames.Compare(release, file.ReleaseGroup, candidate.Release)))
+            .OrderByDescending(ranked => ranked.Match);
     }
 
     private static IEnumerable<MediaStream> TranslationSources(MediaFile file, string code) =>
